@@ -18,6 +18,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+Route::get('/openweather', function() {return view('openweather');});
 Route::post('/openweather/actual', [Openweather::class, 'actualWeather']);
 Route::post('/openweather/forecast', [Openweather::class, 'forecastWeather']);
 

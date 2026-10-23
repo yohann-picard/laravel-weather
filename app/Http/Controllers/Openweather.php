@@ -28,8 +28,27 @@ class Openweather extends Controller
     {
         $location = $request->input('location');
 
-        $response = Http::get('https://api.openweathermap.org/data/2.5/forecast/daily', [
-            'q' => $request->input('location'),
+        $response = Http::get('https://api.openweathermap.org/data/2.5/forecast', [
+            'q' => $location,
+            'appid' => config('services.openweather.key'),
+            'units' => 'metric',
+        ]);
+
+        $json = $response->json();
+
+        return view('openweather', [
+            'forecastWeather' => $json,
+        ]);
+    }
+
+    public function geoWeather(Request $request)
+    {
+        $lat = $request->input('lat');
+        $lon = $request->input('lon');
+
+        $response = Http::get('https://api.openweathermap.org/data/2.5/forecast', [
+            'lat' => $lat,
+            'lon' => $lon,
             'appid' => config('services.openweather.key'),
             'units' => 'metric',
         ]);
