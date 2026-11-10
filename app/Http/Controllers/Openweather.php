@@ -7,12 +7,12 @@ use Illuminate\Support\Facades\Http;
 
 class Openweather extends Controller
 {
-    public function actualWeather(Request $request)
+    public function currentWeather(Request $request)
     {
         $location = $request->input('location');
 
         $response = Http::get('https://api.openweathermap.org/data/2.5/weather', [
-            'q' => $request->input('location'),
+            'q' => $location,
             'appid' => config('services.openweather.key'),
             'units' => 'metric',
         ]);
@@ -20,7 +20,7 @@ class Openweather extends Controller
         $json = $response->json();
 
         return view('openweather', [
-            'actualWeather' => $json,
+            'weatherdata' => $json,
         ]);
     }
 
@@ -37,7 +37,7 @@ class Openweather extends Controller
         $json = $response->json();
 
         return view('openweather', [
-            'forecastWeather' => $json,
+            'weatherdata' => $json,
         ]);
     }
 
@@ -56,7 +56,7 @@ class Openweather extends Controller
         $json = $response->json();
 
         return view('openweather', [
-            'forecastWeather' => $json,
+            'weatherdata' => $json,
         ]);
     }
 }

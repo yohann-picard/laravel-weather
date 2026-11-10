@@ -1,4 +1,5 @@
-<form id="gpsForm" action="/openweather/forecast" method="POST">
+<form id="gpsForm" action="{{ route('openweather.geo') }}" method="POST">
+    @csrf
     <input type="hidden" name="lat" id="lat">
     <input type="hidden" name="lon" id="lon">
 
@@ -14,11 +15,10 @@
 
         navigator.geolocation.getCurrentPosition(
             (position) => {
-                // document.getElementById('lat').value = position.coords.latitude;
-                // document.getElementById('lon').value = position.coords.longitude;
+                document.getElementById('lat').value = position.coords.latitude;
+                document.getElementById('lon').value = position.coords.longitude;
 
-                // document.getElementById('gpsForm').submit();
-                console.log(position.coords.latitude, position.coords.longitude)
+                document.getElementById('gpsForm').submit();
             }
         );
     });

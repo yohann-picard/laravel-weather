@@ -18,8 +18,16 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::get('/openweather', function() {return view('openweather');});
-Route::post('/openweather/actual', [Openweather::class, 'actualWeather']);
-Route::post('/openweather/forecast', [Openweather::class, 'forecastWeather']);
+Route::prefix('openweather')->name('openweather.')->group(function () {
+    Route::get('/', function () {
+        return view('openweather');
+    })->name('index');
+    Route::post('/search', [Openweather::class, 'forecastWeather'])
+        ->name('search');
+    Route::post('/geo', [Openweather::class, 'geoWeather'])
+        ->name('geo');
+    Route::post('/both', [Openweather::class, 'bothWeather'])
+        ->name('both');
+});
 
 require __DIR__.'/auth.php';
