@@ -1,38 +1,32 @@
-@vite('resources/css/app.css')
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-
-<body class="bg-gradient-to-t from-[#06798e] to-[#089cb6] min-h-screen">
+@use('Carbon\Carbon')
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+            {{ __('Weather') }}
+        </h2>
+    </x-slot>
     <form action="{{ route('openweather.both') }}" method="POST">
         @csrf
         <input type="text" name="location">
         <button type="submit">test</button>
     </form>
-    <x-geolocalisation/>
-    @php use Carbon\Carbon; @endphp
-    @if (isset($weatherdata['city']))
+    <x-geolocalisation />
+    @if (isset($currentWeatherData['main'], $forecastWeatherData['city'], $forecastWeatherData['list']))
         @php
-            $actualWeather = $weatherdata['list'][0];
+            $actualWeather = $currentWeatherData;
             function formated($date)
             {
                 return Carbon::parse($date, 'UTC')->locale('fr')->isoFormat('dddd D MMMM [à] H[h]mm');
             }
         @endphp
         <p>Salut, il fait actuellement {{ $actualWeather['main']['temp'] }} degrés à
-            {{ $weatherdata['city']['name'] }}</p>
-        @foreach ($weatherdata['list'] as $jour)
+            {{ $currentWeatherData['name'] }}</p>
+        @foreach ($forecastWeatherData['list'] as $jour)
             <p>Le {{ formated($jour['dt_txt']) }} il fera {{ $jour['main']['temp'] }} degrés</p>
         @endforeach
         <script>
-            console.log(@json($weatherdata))
+            console.log(@json($forecastWeatherData))
+            console.log(@json($currentWeatherData))
         </script>
     @endif
-</body>
-
-</html>
+</x-app-layout>
