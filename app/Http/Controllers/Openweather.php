@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Place;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class Openweather extends Controller
@@ -62,9 +65,78 @@ class Openweather extends Controller
             $parameters
         );
 
+        $currentWeatherData = $currentWeatherResponse->json();
+        $forecastWeatherData = $forecastWeatherResponse->json();
+
+        $slug = null;
+        $isFav = false;
+
+        if (isset($currentWeatherData['id'], $currentWeatherData['name'])) {
+            $slug = Str::slug($currentWeatherData['name'])
+                .'-'
+                .$currentWeatherData['id'];
+
+            if ($request->user()) {
+                $isFav = $request->user()
+                    ->places()
+                    ->where('places.slug', $slug)
+                    ->wherePivot('is_favorite', true)
+                    ->exists();
+            }
+        }
+
         return view('openweather', [
-            'currentWeatherData' => $currentWeatherResponse->json(),
-            'forecastWeatherData' => $forecastWeatherResponse->json(),
+            'currentWeatherData' => $currentWeatherData,
+            'forecastWeatherData' => $forecastWeatherData,
+            'location' => $location,
+            'slug' => $slug,
+            'isFav' => $isFav,
+        ]);
+    }
+
+    public function toggleFavorite(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'location' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
+            'slug' => ['required', 'string', 'max:255'],
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+        ]);
+
+        $place = Place::firstOrCreate(
+            [
+                'slug' => $validated['slug'],
+            ],
+            [
+                'name' => $validated['name'],
+                'latitude' => $validated['latitude'],
+                'longitude' => $validated['longitude'],
+            ]
+        );
+
+        $isFavorite = $request->user()
+            ->places()
+            ->where('places.id', $place->id)
+            ->wherePivot('is_favorite', true)
+            ->exists();
+
+        $places = $request->user()->places();
+
+        if ($isFavorite) {
+            $places->updateExistingPivot($place->id, [
+                'is_favorite' => false,
+            ]);
+        } else {
+            $places->syncWithoutDetaching([
+                $place->id => [
+                    'is_favorite' => true,
+                ],
+            ]);
+        }
+
+        return redirect()->route('openweather.search', [
+            'location' => $validated['location'],
         ]);
     }
 

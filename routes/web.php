@@ -13,21 +13,35 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
+
+    Route::patch('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
+
+    Route::delete(
+        '/profile/favorites/{place}',
+        [ProfileController::class, 'destroyFavorite']
+    )->name('profile.favorites.destroy');
+
+    Route::delete('/profile', [ProfileController::class, 'destroy'])
+        ->name('profile.destroy');
 });
 
 Route::prefix('openweather')->name('openweather.')->group(function () {
     Route::get('/', function () {
         return view('openweather');
     })->name('index');
-    Route::post('/search', [Openweather::class, 'forecastWeather'])
+
+    Route::get('/search', [Openweather::class, 'bothWeather'])
         ->name('search');
+
+    Route::post('/favorite', [Openweather::class, 'toggleFavorite'])
+        ->middleware('auth')
+        ->name('favorite');
+
     Route::post('/geo', [Openweather::class, 'geoWeather'])
         ->name('geo');
-    Route::post('/both', [Openweather::class, 'bothWeather'])
-        ->name('both');
 });
 
 require __DIR__.'/auth.php';

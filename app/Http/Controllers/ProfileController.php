@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\Place;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,8 +17,14 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
+        $favorites = $request->user()
+            ->places()
+            ->wherePivot('is_favorite', true)
+            ->get();
+
         return view('profile.edit', [
             'user' => $request->user(),
+            'favorites' => $favorites,
         ]);
     }
 
@@ -34,7 +41,23 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        return Redirect::route('profile.edit')
+            ->with('status', 'profile-updated');
+    }
+
+    /**
+     * Delete the user's favorite city
+     */
+    public function destroyFavorite(
+        Request $request,
+        Place $place
+    ): RedirectResponse {
+        $request->user()
+            ->places()
+            ->detach($place->id);
+
+        return Redirect::route('profile.edit')
+            ->with('status', 'favorite-deleted');
     }
 
     /**
